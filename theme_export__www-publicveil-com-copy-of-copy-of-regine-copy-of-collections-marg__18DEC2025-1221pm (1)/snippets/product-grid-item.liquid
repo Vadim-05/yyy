@@ -34,7 +34,7 @@
   endif
 -%}
 
-<div class="grid__item grid-product {{ gridView }} {% if settings.quick_shop_enable %} grid-product__has-quick-shop{% endif %}" data-aos="row-of-{{ per_row }}" data-product-handle="{{ product.handle }}" data-product-id="{{ product.id }}">
+<div class="grid__item grid-product {{ gridView }} {% if settings.quick_shop_enable and product.variants_count <= 250 %} grid-product__has-quick-shop{% endif %}" data-aos="row-of-{{ per_row }}" data-product-handle="{{ product.handle }}" data-product-id="{{ product.id }}">
   <div class="grid-product__content">
     {%- if has_custom_label -%}
       <div class="grid-product__tag grid-product__tag--custom">
@@ -59,7 +59,7 @@
         {%- endif -%}
       {%- endif -%}
     {%- endif -%}
-    {%- if settings.quick_shop_enable and type != 'horizontal' -%}
+    {%- if settings.quick_shop_enable and type != 'horizontal' and product.variants_count <= 250 -%}
       <button class="quick-product__btn js-modal-open-quick-modal-{{ product.id }} small--hide">
         <span class="quick-product__label">{{ settings.quick_shop_text }}</span>
       </button>
@@ -83,14 +83,6 @@
 
     <a href="{{ product.url | within: collection }}" class="grid-product__link">
       <div class="grid-product__image-mask">
-        {%- comment -%} Public Veil: custom label overlay {%- endcomment -%}
-<div class="pv-badges">
-  {%- assign custom_label = product.metafields.custom.theme_label -%}
-  {%- if custom_label != blank -%}
-    <div class="pv-badge">{{ custom_label }}</div>
-  {%- endif -%}
-</div>
-
         {%- if fixed_aspect_ratio -%}
           <div
             class="grid__image-ratio grid__image-ratio--{% if image_style == 'circle' %}square{% else %}{{ settings.product_grid_image_size }}{% endif %}"
@@ -163,6 +155,11 @@
           <div class="grid-product__vendor">{{ product.vendor }}</div>
         {%- endif -%}
         <div class="grid-product__price">
+          {%- if on_sale -%}
+            <span class="visually-hidden">{{ 'products.general.regular_price' | t }}</span>
+            <span class="grid-product__price--original">{{ product.compare_at_price | money }}</span>
+            <span class="visually-hidden">{{ 'products.general.sale_price' | t }}</span>
+          {%- endif -%}
           {%- if product.price_varies -%}
             {%- assign price = product.price_min | money -%}
             <span {% if on_sale %}class="sale-price"{% endif %}>
@@ -285,7 +282,7 @@
   </div>
 
   {%- unless disable_quick_view_output -%}
-    {%- if settings.quick_shop_enable -%}
+    {%- if settings.quick_shop_enable and product.variants_count <= 250 -%}
       {%- render 'quick-shop-modal', product: product -%}
     {%- endif -%}
   {%- endunless -%}

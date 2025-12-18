@@ -39,12 +39,12 @@
     }
   {%- endif -%}
 
-  {%- if section.settings.header_border -%}
-  .site-header {
-    border-bottom: 1px solid;
-    border-bottom-color: white;
-  }
-{%- endif -%}
+  {%- if settings.color_header == settings.color_body_bg or settings.color_body_bg contains settings.color_header -%}
+    .site-header {
+      border-bottom: 1px solid;
+      border-bottom-color: {{ settings.color_borders }};
+    }
+  {%- endif -%}
 {%- endstyle -%}
 
 <div data-section-id="{{ section.id }}" data-section-type="header">
@@ -252,12 +252,6 @@
       "label": "t:sections.header.settings.sticky_collection.label",
       "info": "t:sections.header.settings.sticky_collection.info",
       "default": false
-    },
-    {
-      "type": "checkbox",
-      "id": "header_border",
-      "label": "Header border",
-      "default": true
     }
   ],
   "blocks": [
